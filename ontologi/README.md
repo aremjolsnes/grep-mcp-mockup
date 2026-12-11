@@ -35,8 +35,11 @@ The Grep JSON-LD dump is already loaded in the default graph — no changes need
 The ontology is intentionally scoped to the classes and properties relevant
 to this project:
 
-**Classes:** `Kompetansemaal`, `kompetansemaal_lk20`, `Laereplan`,
-`Kompetansemaalsett`, `Aarstrinn`
+**Classes:** `Kompetansemaal`, `Kompetansemaal_lk20`, `Laereplan`, `Laereplan_lk20`,
+`Kompetansemaalsett`, `Kompetansemaalsett_lk20`, `Kjerneelement`, `Kjerneelement_lk20`, `Aarstrinn`.
+The names follow Udir's ontology (capitals). The data uses lower-case class names
+(`u:laereplan_lk20` and so on); they are linked with `owl:equivalentClass` and
+`rdfs:subClassOf`, as in the Sandkasse's `grep.ttl`.
 
 **Properties:** `kode`, `tittel`, `kortform`, `tilhoerer-laereplan`,
 `tilhoerer-kompetansemaalsett`, `etter-aarstrinn`

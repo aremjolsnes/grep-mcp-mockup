@@ -35,20 +35,20 @@ u:Kompetansemaal
     rdfs:label "Competence aim"@en ;
     rdfs:comment """Element som angir en delmengde av den kompetanse en elev, lærling eller
         praksiskandidat skal ha oppnådd etter endt opplæring på et gitt nivå/trinn.
-        Abstrakt superklasse – bruk u:kompetansemaal_lk20 for LK20-data."""@nb ;
+        Abstrakt superklasse – bruk u:Kompetansemaal_lk20 for LK20-data."""@nb ;
     rdfs:comment """Element which indicates a subset of the competence a student, apprentice or
         practice candidate must have achieved after completing training at a given level/year-level.
-        Abstract superclass – use u:kompetansemaal_lk20 for LK20 data."""@en .
+        Abstract superclass – use u:Kompetansemaal_lk20 for LK20 data."""@en .
 
-u:kompetansemaal_lk20
+u:Kompetansemaal_lk20
     a owl:Class ;
     rdfs:subClassOf u:Kompetansemaal ;
     rdfs:label "Kompetansemål (LK20)"@nb ;
     rdfs:label "Competence aim (LK20)"@en ;
     rdfs:comment """Kompetansemål slik de er definert i Kunnskapsløftet 2020 (LK20),
-        fagfornyelsen. Dette er den konkrete klassen som brukes i Greps triplestore."""@nb ;
+        fagfornyelsen. Dataene bruker u:kompetansemaal_lk20, se nederst i klassene."""@nb ;
     rdfs:comment """Competence aim as defined in the Norwegian Knowledge Promotion 2020 (LK20).
-        This is the concrete class used in the Grep triplestore."""@en .
+        The data uses u:kompetansemaal_lk20, see the end of the classes."""@en .
 
 u:Laereplan
     a owl:Class ;
@@ -113,9 +113,9 @@ u:Kjerneelement_lk20
     rdfs:label "Kjerneelement (LK20)"@nb ;
     rdfs:label "Core element (LK20)"@en ;
     rdfs:comment """Kjerneelement slik det er definert i Kunnskapsløftet 2020 (LK20), fagfornyelsen.
-        Dette er den konkrete klassen som brukes i Greps triplestore."""@nb ;
+        Dataene bruker u:kjerneelement_lk20, se nederst i klassene."""@nb ;
     rdfs:comment """Core element as defined in the Norwegian Knowledge Promotion 2020 (LK20).
-        This is the concrete class used in the Grep triplestore."""@en .
+        The data uses u:kjerneelement_lk20, see the end of the classes."""@en .
 
 u:Aarstrinn
     a owl:Class ;
@@ -123,6 +123,41 @@ u:Aarstrinn
     rdfs:label "Year level"@en ;
     rdfs:comment "Utdanningsnivå som angir progresjon for det 13-årige utdanningsløpet."@nb ;
     rdfs:comment "Educational level indicating progression for the thirteen years of primary and secondary education."@en .
+
+
+# Klassene i dataene: Grep-dataene bruker klassenavn med liten forbokstav
+# (rdf:type og u:grep-type), mens Udirs ontologi bruker stor forbokstav.
+# De kobles som i Sandkassens grep.ttl: ekvivalens, pluss subClassOf for
+# verktøy uten OWL-slutninger.
+#
+# Data classes: the Grep data uses lower-case class names (rdf:type and
+# u:grep-type), while Udir's ontology uses capitals. They are linked as in
+# the Sandkasse's grep.ttl: equivalence, plus subClassOf for tools without
+# OWL reasoning.
+
+u:Kompetansemaal owl:equivalentClass u:kompetansemaal .
+u:kompetansemaal rdfs:subClassOf u:Kompetansemaal .
+
+u:Kompetansemaal_lk20 owl:equivalentClass u:kompetansemaal_lk20 .
+u:kompetansemaal_lk20 rdfs:subClassOf u:Kompetansemaal_lk20 .
+
+u:Laereplan owl:equivalentClass u:laereplan .
+u:laereplan rdfs:subClassOf u:Laereplan .
+
+u:Laereplan_lk20 owl:equivalentClass u:laereplan_lk20 .
+u:laereplan_lk20 rdfs:subClassOf u:Laereplan_lk20 .
+
+u:Kompetansemaalsett owl:equivalentClass u:kompetansemaalsett .
+u:kompetansemaalsett rdfs:subClassOf u:Kompetansemaalsett .
+
+u:Kompetansemaalsett_lk20 owl:equivalentClass u:kompetansemaalsett_lk20 .
+u:kompetansemaalsett_lk20 rdfs:subClassOf u:Kompetansemaalsett_lk20 .
+
+u:Kjerneelement_lk20 owl:equivalentClass u:kjerneelement_lk20 .
+u:kjerneelement_lk20 rdfs:subClassOf u:Kjerneelement_lk20 .
+
+u:Aarstrinn owl:equivalentClass u:aarstrinn .
+u:aarstrinn rdfs:subClassOf u:Aarstrinn .
 
 
 # =============================================================================
