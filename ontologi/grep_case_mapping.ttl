@@ -4,143 +4,169 @@
 @prefix dct:  <http://purl.org/dc/terms/> .
 @prefix u:    <http://psi.udir.no/ontologi/kl06/> .
 @prefix case: <https://purl.imsglobal.org/spec/case/v1p0/vocab#> .
+@prefix gcm:  <https://github.com/udir/grep-mcp-mockup/ontologi/grep-case-mapping#> .
 
 # =============================================================================
-# CASE-broaksiomer: Grep → CASE (Competencies & Academic Standards Exchange)
-# CASE bridge axioms: Grep → CASE (Competencies & Academic Standards Exchange)
+# CASE-kobling: hvordan Grep eksporteres til CASE 1.1
+# CASE mapping: how Grep is exported to CASE 1.1
 #
-# Denne filen definerer koblingen mellom Grep-ontologien og CASE-standarden
-# fra 1EdTech (tidligere IMS Global). Lastes inn etter grep_ontologi.ttl.
+# CASE (Competencies & Academic Standards Exchange) er en standard fra
+# 1EdTech (tidligere IMS Global) for å utveksle kompetanserammeverk.
+# Lastes inn etter grep_ontologi.ttl. Implementert i server/case_adapter.py.
 #
-# This file defines the mapping between the Grep ontology and the CASE standard
-# from 1EdTech (formerly IMS Global). Load after grep_ontologi.ttl.
+# CASE (Competencies & Academic Standards Exchange) is a standard from
+# 1EdTech (formerly IMS Global) for exchanging competency frameworks.
+# Load after grep_ontologi.ttl. Implemented in server/case_adapter.py.
 #
-# CASE-standarden / CASE standard: https://www.imsglobal.org/activity/case
-# Versjon / Version: 0.1 (første iterasjon / first iteration)
+# Versjon 0.2: Koblingene er ikke lenger OWL-ekvivalenser. En læreplan *er*
+# ikke et CFDocument; den *eksporteres som* et. Derfor brukes egne
+# annotasjonsegenskaper (gcm:), som ikke gir slutninger.
+#
+# Version 0.2: The mappings are no longer OWL equivalences. A curriculum *is*
+# not a CFDocument; it is *exported as* one. Own annotation properties (gcm:)
+# are therefore used, which produce no inferences.
+#
+# Navnerom: CASE 1.1 publiserer ikke et eget RDF-vokabular som vi har funnet.
+# case: peker derfor på 1.0-vokabularet. Navnene på feltene er stort sett de samme i 1.1.
+# Namespace: we have not found a published RDF vocabulary for CASE 1.1, so
+# case: points to the 1.0 vocabulary. The attribute names are mostly the same in 1.1.
+#
+# Spesifikasjon / Specification: https://www.imsglobal.org/activity/case
 # =============================================================================
 
 <https://github.com/udir/grep-mcp-mockup/ontologi/grep-case-mapping>
     a owl:Ontology ;
-    rdfs:label "Grep–CASE broontologi (grep-mcp-mockup)"@nb ;
-    rdfs:label "Grep–CASE bridge ontology (grep-mcp-mockup)"@en ;
+    rdfs:label "Grep–CASE-kobling (grep-mcp-mockup)"@nb ;
+    rdfs:label "Grep–CASE mapping (grep-mcp-mockup)"@en ;
     dct:description """
-        Definerer koblingen mellom Grep-ontologien og CASE-standarden
-        (Competencies & Academic Standards Exchange) fra 1EdTech.
-        Målet er å vise at Grep-data kan eksponeres i CASE-format
+        Beskriver hvordan Grep-data eksporteres som en CASE 1.1 CFPackage,
         uten å endre selve Grep-strukturen.
     """@nb ;
     dct:description """
-        Defines the mapping between the Grep ontology and the CASE standard
-        (Competencies & Academic Standards Exchange) from 1EdTech.
-        The goal is to show that Grep data can be exposed in CASE format
+        Describes how Grep data is exported as a CASE 1.1 CFPackage,
         without modifying the Grep structure itself.
     """@en ;
     owl:imports <https://github.com/udir/grep-mcp-mockup/ontologi/grep> ;
-    owl:versionInfo "0.1" .
+    owl:versionInfo "0.2" .
 
 
 # =============================================================================
-# KLASSEKOBLINGER / CLASS MAPPINGS
+# ANNOTASJONSEGENSKAPER / ANNOTATION PROPERTIES
 # =============================================================================
 
-# Læreplan ≈ CFDocument
-# En CASE CFDocument representerer et komplett læreplan-dokument,
-# tilsvarende Greps Laereplan.
+gcm:exportedAs
+    a owl:AnnotationProperty ;
+    rdfs:label "eksporteres som"@nb ;
+    rdfs:label "exported as"@en ;
+    rdfs:comment "Forekomster av klassen eksporteres som denne CASE-klassen. Ikke en ekvivalens."@nb ;
+    rdfs:comment "Instances of the class are exported as this CASE class. Not an equivalence."@en .
+
+gcm:itemType
+    a owl:AnnotationProperty ;
+    rdfs:label "CFItemType"@nb , "CFItemType"@en ;
+    rdfs:comment "Verdien i CFItemType for forekomster av klassen. CFItemTypeURI er klassens IRI."@nb ;
+    rdfs:comment "The CFItemType value for instances of the class. CFItemTypeURI is the class IRI."@en .
+
+gcm:exportedTo
+    a owl:AnnotationProperty ;
+    rdfs:label "eksporteres til"@nb ;
+    rdfs:label "exported to"@en ;
+    rdfs:comment "Grep-egenskapen fyller dette CASE-feltet eller denne CASE-koblingen."@nb ;
+    rdfs:comment "The Grep property fills this CASE attribute or association."@en .
+
+
+# =============================================================================
+# IDENTIFIKASJON / IDENTIFICATION
+# =============================================================================
+
+# u:uri (PSI-en) er identiteten. CASE krever en UUID i identifier, så den
+# lages av PSI-en med UUID v5 (URL-navnerommet). Samme PSI gir alltid samme
+# UUID. Greps egen u:id brukes ikke.
 #
-# A CASE CFDocument represents a complete curriculum document,
-# equivalent to Grep's Laereplan.
-u:Laereplan
-    owl:equivalentClass case:CFDocument ;
-    skos:exactMatch case:CFDocument ;
+# u:uri (the PSI) is the identity. CASE requires a UUID in identifier, so it
+# is derived from the PSI with UUID v5 (URL namespace). The same PSI always
+# gives the same UUID. Grep's own u:id is not used.
+u:uri
+    gcm:exportedTo case:uri , case:identifier ;
+    rdfs:comment "uri = PSI-en; identifier = uuid5(NAMESPACE_URL, PSI)."@nb ;
+    rdfs:comment "uri = the PSI; identifier = uuid5(NAMESPACE_URL, PSI)."@en .
+
+
+# =============================================================================
+# KLASSER / CLASSES
+# =============================================================================
+
+u:laereplan_lk20
+    gcm:exportedAs case:CFDocument ;
+    rdfs:comment "Én læreplan gir én CFPackage med ett CFDocument."@nb ;
+    rdfs:comment "One curriculum gives one CFPackage with one CFDocument."@en .
+
+u:kompetansemaalsett_lk20
+    gcm:exportedAs case:CFItem ;
+    gcm:itemType "Competence aim set" ;
     rdfs:comment """
-        En Grep-læreplan (f.eks. SAF01-04) tilsvarer et CASE CFDocument –
-        den øverste beholderen for et sett med kompetansestandarder.
+        Kompetansemålsettet blir et CFItem (hierarchyCode 1), isChildOf CFDocument.
+        I v0.1 ble det koblet til CFPackage, men CFPackage er bare
+        transportpakken for et helt rammeverk.
     """@nb ;
     rdfs:comment """
-        A Grep curriculum (e.g. SAF01-04) corresponds to a CASE CFDocument –
-        the top-level container for a set of competency standards.
+        The competence aim set becomes a CFItem (hierarchyCode 1), isChildOf the
+        CFDocument. v0.1 mapped it to CFPackage, but CFPackage is only the
+        transport bundle for a whole framework.
     """@en .
 
-# Kompetansemål ≈ CFItem
-# Et CASE CFItem representerer ett enkelt kompetansemål eller standard.
-#
-# A CASE CFItem represents a single competence aim or standard.
-u:Kompetansemaal
-    owl:equivalentClass case:CFItem ;
-    skos:exactMatch case:CFItem ;
-    rdfs:comment """
-        Et Grep-kompetansemål tilsvarer et CASE CFItem – den atomære
-        enheten som beskriver hva en elev skal mestre.
-    """@nb ;
-    rdfs:comment """
-        A Grep competence aim corresponds to a CASE CFItem – the atomic
-        unit describing what a learner must master.
-    """@en .
-
-# Kompetansemålsett ≈ CFPackage (tilnærmet / approximate)
-# CASE CFPackage er en beholder for relaterte CFItem-er.
-# Kompetansemålsett er ikke identisk, men fyller samme rolle som gruppering.
-#
-# CASE CFPackage is a container for related CFItems.
-# Kompetansemålsett is not identical, but serves the same grouping role.
-u:Kompetansemaalsett
-    skos:closeMatch case:CFPackage ;
-    rdfs:comment """
-        Et Grep-kompetansemålsett grupperer kompetansemål for et gitt trinn,
-        tilsvarende et CASE CFPackage. Koblingen er tilnærmet (closeMatch)
-        fordi trinn-dimensjonen ikke har direkte ekvivalent i CASE.
-    """@nb ;
-    rdfs:comment """
-        A Grep competence aim set groups competence aims for a given year level,
-        approximating a CASE CFPackage. The mapping is approximate (closeMatch)
-        because the year-level dimension has no direct equivalent in CASE.
-    """@en .
+u:kompetansemaal_lk20
+    gcm:exportedAs case:CFItem ;
+    gcm:itemType "Competence aim" ;
+    rdfs:comment "Kompetansemålet blir et CFItem (hierarchyCode 2), isChildOf kompetansemålsettet."@nb ;
+    rdfs:comment "The competence aim becomes a CFItem (hierarchyCode 2), isChildOf its competence aim set."@en .
 
 
 # =============================================================================
-# EGENSKAPSKOBLINGER / PROPERTY MAPPINGS
+# EGENSKAPER / PROPERTIES
 # =============================================================================
 
-# u:kode ≈ case:humanCodingScheme
-# CASE bruker humanCodingScheme for den menneskelig lesbare koden,
-# f.eks. 'SAF01-04' eller 'KM1638'.
-#
-# CASE uses humanCodingScheme for the human-readable code,
-# e.g. 'SAF01-04' or 'KM1638'.
 u:kode
-    skos:exactMatch case:humanCodingScheme ;
-    rdfs:comment "Grep-kode tilsvarer CASE humanCodingScheme."@nb ;
-    rdfs:comment "Grep code corresponds to CASE humanCodingScheme."@en .
+    gcm:exportedTo case:humanCodingScheme ;
+    rdfs:comment "For CFItem. CFDocument har ikke humanCodingScheme; læreplankoden står i notes."@nb ;
+    rdfs:comment "For CFItem. CFDocument has no humanCodingScheme; the curriculum code goes in notes."@en .
 
-# u:tittel ≈ case:fullStatement
-# CASE bruker fullStatement for den fulle teksten til et kompetansemål.
-# For læreplaner tilsvarer det dct:title i CASE.
-#
-# CASE uses fullStatement for the full text of a competence aim.
-# For curricula, the equivalent is dct:title in CASE.
 u:tittel
-    skos:exactMatch case:fullStatement ;
-    rdfs:comment """
-        Grep-tittel på et kompetansemål tilsvarer CASE fullStatement.
-        For læreplaner er koblingen til case:CFDocument-tittel via dct:title.
-    """@nb ;
-    rdfs:comment """
-        The Grep title of a competence aim corresponds to CASE fullStatement.
-        For curricula, the mapping is to case:CFDocument title via dct:title.
-    """@en .
+    gcm:exportedTo case:fullStatement , case:title ;
+    rdfs:comment "fullStatement for CFItem (engelsk der den finnes), title for CFDocument."@nb ;
+    rdfs:comment "fullStatement for CFItem (English where available), title for CFDocument."@en .
 
-# u:kortform – ingen direkte CASE-ekvivalent / no direct CASE equivalent
-# Kortform brukes kun for årstrinn i Grep og har ikke en etablert
-# CASE-ekvivalent. Dokumenteres som uavklart.
-#
-# kortform is used only for year levels in Grep and has no established
-# CASE equivalent. Documented as unresolved.
-u:kortform
-    skos:note """
-        Ingen direkte CASE-ekvivalent. Brukes internt i Grep for å angi
-        trinn som tall (f.eks. '10'), men inngår ikke i CASE-modellen.
-    """@nb ;
-    skos:note """
-        No direct CASE equivalent. Used internally in Grep to represent
-        year levels as numbers (e.g. '10'), but not part of the CASE model.
-    """@en .
+u:sist-endret
+    gcm:exportedTo case:lastChangeDateTime ;
+    rdfs:comment "Grep oppgir ikke tidssone. Tolkes som UTC (ikke bekreftet)."@nb ;
+    rdfs:comment "Grep gives no time zone. Treated as UTC (unverified)."@en .
+
+u:rekkefoelge
+    gcm:exportedTo case:sequenceNumber ;
+    rdfs:comment "Rekkefølgen settes på isChildOf-koblingen."@nb ;
+    rdfs:comment "The order is set on the isChildOf association."@en .
+
+u:etter-aarstrinn
+    gcm:exportedTo case:educationLevel ;
+    rdfs:comment "Kortformen til årstrinnet, f.eks. «10. trinn». CASE har ingen fast kodeliste."@nb ;
+    rdfs:comment "The short form of the grade, e.g. '10. trinn'. CASE has no fixed code list."@en .
+
+u:fastsatt-spraak
+    gcm:exportedTo case:language ;
+    rdfs:comment "Språkkoden (nob, nno, sme …) settes som language på CFDocument."@nb ;
+    rdfs:comment "The language code (nob, nno, sme …) is set as language on the CFDocument."@en .
+
+u:status
+    gcm:exportedTo case:adoptionStatus ;
+    rdfs:comment "status_publisert → Adopted, status_utgaatt → Deprecated."@nb ;
+    rdfs:comment "status_publisert → Adopted, status_utgaatt → Deprecated."@en .
+
+u:tilhoerer-kompetansemaalsett
+    gcm:exportedTo case:isChildOf ;
+    rdfs:comment "CFAssociation isChildOf fra kompetansemålet til kompetansemålsettet."@nb ;
+    rdfs:comment "CFAssociation isChildOf from the competence aim to its set."@en .
+
+u:tilknyttede-kjerneelementer
+    gcm:exportedTo case:isRelatedTo ;
+    rdfs:comment "CFAssociation isRelatedTo fra kompetansemålet til kjerneelementet. Kjerneelementene er ennå ikke med som CFItem."@nb ;
+    rdfs:comment "CFAssociation isRelatedTo from the competence aim to the core element. Core elements are not yet included as CFItems."@en .

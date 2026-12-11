@@ -9,6 +9,7 @@ https://sparql-beta-data.udir.no/repositories/grep-mcp-mockup
 
 import json
 import logging
+import os
 from typing import Dict, List, Optional, Any
 from urllib.parse import urlencode
 from urllib.request import urlopen, Request
@@ -21,7 +22,8 @@ logger = logging.getLogger(__name__)
 class GrepSparqlClient:
     """Client for querying Grep data via SPARQL"""
 
-    def __init__(self, repository_url: str = "https://sparql-beta-data.udir.no/repositories/grep-mcp-mockup"):
+    def __init__(self, repository_url: str = os.environ.get(
+            "GREP_SPARQL_URL", "https://sparql-beta-data.udir.no/repositories/grep-mcp-mockup")):
         """
         Initialize the SPARQL client.
 
@@ -109,9 +111,15 @@ class GrepSparqlClient:
         PREFIX u: <http://psi.udir.no/ontologi/kl06/>
         PREFIX d: <http://psi.udir.no/kl06/>
 
-        SELECT ?km ?kmCode ?title ?kms ?kmsTitle ?grade ?gradeLabel ?gradeShort ?curriculum ?currTitle
+        SELECT ?km ?kmCode ?title ?titleLang ?kms ?kmsCode ?kmsTitle ?grade ?gradeLabel ?gradeShort
+               ?curriculum ?currCode ?currTitle
                (GROUP_CONCAT(DISTINCT ?keCode ; separator="|") AS ?keCodes)
                (GROUP_CONCAT(DISTINCT ?keTitle ; separator="|") AS ?keTitles)
+               (GROUP_CONCAT(DISTINCT CONCAT(STR(?ke), "\\t", ?keTitle) ; separator="|") AS ?keLinks)
+               (MAX(?kmChanged0) AS ?kmChanged) (MAX(?kmsChanged0) AS ?kmsChanged)
+               (MAX(?currChanged0) AS ?currChanged)
+               (MIN(?kmOrder0) AS ?kmOrder) (MIN(?kmsOrder0) AS ?kmsOrder)
+               (SAMPLE(?currLang0) AS ?currLang) (SAMPLE(?currStatus0) AS ?currStatus)
         WHERE {{
             ?km a u:kompetansemaal_lk20 ;
                 u:kode ?kmCode ;
@@ -123,11 +131,24 @@ class GrepSparqlClient:
             OPTIONAL {{ ?km u:tittel ?titleEng     . FILTER (LANG(?titleEng)     = "eng")     }}
             OPTIONAL {{ ?km u:tittel ?titleDefault . FILTER (LANG(?titleDefault) = "default") }}
             BIND(COALESCE(?titleEng, ?titleDefault) AS ?title)
+            BIND(IF(BOUND(?titleEng), "eng", "") AS ?titleLang)
 
-            ?curriculum u:tittel ?currTitle .
+            ?curriculum u:tittel ?currTitle ;
+                        u:kode ?currCode .
 
             ?kms u:etter-aarstrinn ?grade ;
+                 u:kode ?kmsCode ;
                  u:tittel ?kmsTitle .
+
+            # Extra fields for the CASE export. Grep has some duplicate literals,
+            # hence MAX/MIN/SAMPLE in the SELECT.
+            OPTIONAL {{ ?km u:sist-endret ?kmChanged0 }}
+            OPTIONAL {{ ?km u:rekkefoelge ?kmOrder0 }}
+            OPTIONAL {{ ?kms u:sist-endret ?kmsChanged0 }}
+            OPTIONAL {{ ?kms u:rekkefoelge ?kmsOrder0 }}
+            OPTIONAL {{ ?curriculum u:sist-endret ?currChanged0 }}
+            OPTIONAL {{ ?curriculum u:fastsatt-spraak ?fs . BIND(STRAFTER(STR(?fs), "/kl06/") AS ?currLang0) }}
+            OPTIONAL {{ ?curriculum u:status ?currStatus0 }}
 
             ?grade u:tittel ?gradeLabel ;
                    u:kortform ?gradeShort .
@@ -147,7 +168,8 @@ class GrepSparqlClient:
             )
             {grade_filter}
         }}
-        GROUP BY ?km ?kmCode ?title ?kms ?kmsTitle ?grade ?gradeLabel ?gradeShort ?curriculum ?currTitle
+        GROUP BY ?km ?kmCode ?title ?titleLang ?kms ?kmsCode ?kmsTitle ?grade ?gradeLabel ?gradeShort
+                 ?curriculum ?currCode ?currTitle
         ORDER BY ?kmCode
         LIMIT 200
         """

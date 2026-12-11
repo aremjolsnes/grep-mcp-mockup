@@ -5,7 +5,7 @@ MCP server exposing Grep curriculum data as tools.
 Tools:
   - grep_hent_kompetansemaal: Fetch competence aims for a curriculum and grade
   - grep_sok_kompetansemaal:  Full-text search across competence aims
-  - grep_hent_cfitems:        Fetch competence aims in CASE CFItem format
+  - grep_hent_cfitems:        Fetch competence aims as a CASE 1.1 CFPackage
 
 Run with:
     python server/main.py
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from mcp.server.fastmcp import FastMCP
 from sparql import hent_kompetansemaal, sok_kompetansemaal
-from case_adapter import to_cfitem, to_cfdocument
+from case_adapter import to_cfpackage
 
 mcp = FastMCP("grep-mcp")
 
@@ -80,27 +80,28 @@ def grep_sok_kompetansemaal(fritekst: str, maks_treff: int = 10) -> list[dict]:
 @mcp.tool()
 def grep_hent_cfitems(laereplan_kode: str, trinn: str) -> dict:
     """
-    Fetches competence aims from Grep and returns them in CASE CFItem format.
+    Fetches competence aims from Grep and returns them as a CASE 1.1 CFPackage.
 
     Args:
-        laereplan_kode: Curriculum code, e.g. 'SAF01-04'. Empty string returns all curricula.
+        laereplan_kode: Curriculum code, e.g. 'SAF01-04'. Required: a CFPackage
+                        holds exactly one curriculum.
         trinn: Grade, e.g. '10' or '7'. Empty string returns all grades.
 
     Returns:
-        A CASE CFDocument with associated CFItems. The structure follows
-        the 1EdTech CASE standard (Competencies & Academic Standards Exchange).
-        Each CFItem contains:
-        - identifier: URI of the competence aim
-        - humanCodingScheme: Competence aim code (e.g. KM1638)
-        - fullStatement: Competence aim text in English where available, Norwegian otherwise
-        - educationLevel: List with grade description
-        - CFDocumentURI: Reference to the curriculum (identifier + title)
+        A CASE CFPackage (1EdTech Competencies & Academic Standards Exchange):
+        - CFDocument: the curriculum
+        - CFItems: competence aim sets and competence aims. Each has
+          identifier (UUID derived from the Grep PSI), uri (the Grep PSI, u:uri),
+          humanCodingScheme (e.g. KM1638), fullStatement (English where
+          available, Norwegian otherwise), CFItemType and educationLevel
+        - CFAssociations: isChildOf (aim -> aim set -> curriculum) and
+          isRelatedTo (aim -> core element)
+        - CFDefinitions: the two CFItemTypes
     """
+    if not laereplan_kode:
+        return {"error": "laereplan_kode is required: a CFPackage holds one curriculum."}
     raw = hent_kompetansemaal(laereplan_kode, trinn)
-    cfitems = [to_cfitem(r) for r in raw]
-
-    tittel = raw[0].get("currTitle", {}).get("value", laereplan_kode) if raw else laereplan_kode
-    return to_cfdocument(laereplan_kode, tittel, cfitems)
+    return to_cfpackage(raw, laereplan_kode)
 
 
 if __name__ == "__main__":

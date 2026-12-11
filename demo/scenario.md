@@ -85,27 +85,53 @@ The response is precise and actionable — the AI points directly to the next re
 
 For systems that communicate via the CASE standard, the AI can use
 `grep_hent_cfitems("SAF01-04", "10")` instead. This returns exactly the same
-Grep data, but structured as a CASE CFDocument with CFItems.
+Grep data, but structured as a CASE 1.1 CFPackage: the curriculum as a
+CFDocument, the competence aim set and the competence aims as CFItems, and
+the hierarchy as CFAssociations.
+
+The Grep PSI (`u:uri`) is the identity of every object. It is used as `uri`,
+and the UUID that CASE requires in `identifier` is derived from it (UUID v5),
+so the same PSI always gives the same identifier.
 
 **Excerpt from the response:**
 
 ```json
 {
   "CFDocument": {
-    "identifier": "http://psi.udir.no/kl06/SAF01-04",
-    "humanCodingScheme": "SAF01-04",
-    "title": "Læreplan i samfunnsfag"
+    "identifier": "dc0d4ef4-04f2-5f9c-93ba-92ef4e2e438f",
+    "uri": "http://psi.udir.no/kl06/SAF01-04",
+    "caseVersion": "1.1",
+    "creator": "Utdanningsdirektoratet",
+    "title": "Læreplan i samfunnsfag",
+    "lastChangeDateTime": "2026-07-15T12:48:06Z",
+    "language": "nno",
+    "adoptionStatus": "Deprecated"
   },
   "CFItems": [
     {
-      "identifier": "http://psi.udir.no/kl06/KM1648",
+      "identifier": "914de46f-6ad5-5870-a9f6-486dba80ee1e",
+      "uri": "http://psi.udir.no/kl06/KM1648",
+      "fullStatement": "reflect on which forces in society have power today, and how they justify their positions",
       "humanCodingScheme": "KM1648",
-      "fullStatement": "reflektere over kva for aktørar som har makt i samfunnet i dag, og korleis desse grunngir standpunkta sine",
-      "educationLevel": ["Tiende årstrinn"],
-      "CFDocumentURI": {
-        "identifier": "http://psi.udir.no/kl06/SAF01-04",
-        "title": "Læreplan i samfunnsfag"
-      }
+      "CFItemType": "Competence aim",
+      "educationLevel": ["10. trinn"],
+      "lastChangeDateTime": "2021-06-16T14:39:39Z"
+    }
+  ],
+  "CFAssociations": [
+    {
+      "associationType": "isChildOf",
+      "originNodeURI": {
+        "title": "KM1648",
+        "identifier": "914de46f-6ad5-5870-a9f6-486dba80ee1e",
+        "uri": "http://psi.udir.no/kl06/KM1648"
+      },
+      "destinationNodeURI": {
+        "title": "Kompetansemål og vurdering 10. trinn",
+        "identifier": "00527550-e3a0-5874-a990-245912838714",
+        "uri": "http://psi.udir.no/kl06/KV147"
+      },
+      "sequenceNumber": 16
     }
   ]
 }
@@ -121,7 +147,7 @@ Same MCP server — two formats. The Grep structure is unchanged.
 |---|---|---|---|
 | **Tool** | `grep_hent_kompetansemaal` | `grep_hent_kompetansemaal` | `grep_hent_cfitems` |
 | **Grep data** | All 19 competence aims for grade 10 | Same 19 aims | Same 19 aims |
-| **Format** | Grep format | Grep format | CASE CFItem |
+| **Format** | Grep format | Grep format | CASE 1.1 CFPackage |
 | **Learner Context** | No | Yes (simulated) | Optional |
 | **AI response** | Generic list | Tailored to progress | Machine-readable standard |
 | **Value** | Correct, but not actionable | Directly useful for the teacher | Interoperable with other systems |

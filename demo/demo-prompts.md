@@ -40,7 +40,7 @@ Take into account that the already covered aims do not need to be prioritised.
 Can you fetch the same competence aims in social studies for grade 10, but return them in CASE format?
 ```
 
-*Expected: AI uses grep_hent_cfitems("SAF01-04", "10") and returns CFDocument + CFItems.*
+*Expected: AI uses grep_hent_cfitems("SAF01-04", "10") and returns a CASE CFPackage (CFDocument, CFItems, CFAssociations).*
 
 ---
 

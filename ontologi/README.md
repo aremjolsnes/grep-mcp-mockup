@@ -8,7 +8,7 @@ into the GraphDB repository `grep-mcp-mockup` in the order specified below.
 | File | Contents |
 |---|---|
 | `grep_ontologi.ttl` | Normative ontology: classes and properties in the Grep model (LK20) |
-| `grep_case_mapping.ttl` | CASE bridge axioms: mappings from Grep to CASE/CFItem |
+| `grep_case_mapping.ttl` | CASE mapping: how Grep is exported as a CASE 1.1 CFPackage (annotations, no OWL equivalences) |
 
 ## Graph structure in GraphDB
 
@@ -48,4 +48,8 @@ CASE (Competencies & Academic Standards Exchange) is a standard from
 and competency standards across systems.
 
 - Specification: https://www.imsglobal.org/activity/case
-- Namespace used here: `https://purl.imsglobal.org/spec/case/v1p0/vocab#`
+- Version implemented: CASE 1.1 (REST base path `/ims/case/v1p1`)
+- Namespace used here: `https://purl.imsglobal.org/spec/case/v1p0/vocab#`. We have
+  not found a published RDF vocabulary for 1.1; the attribute names are mostly the same.
+- Identification: the Grep PSI (`u:uri`) is used as `uri`, and `identifier` is a
+  UUID v5 derived from it, as CASE requires a UUID.

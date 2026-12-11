@@ -125,26 +125,32 @@ The mapping is expressed **declaratively in the ontology** — as RDF triples. T
 ```turtle
 @prefix u:    <http://psi.udir.no/ontologi/kl06/> .
 @prefix case: <https://purl.imsglobal.org/spec/case/v1p0/vocab#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix gcm:  <https://github.com/udir/grep-mcp-mockup/ontologi/grep-case-mapping#> .
 
-# Class mappings
-u:Kompetansemaal     owl:equivalentClass  case:CFItem .
-u:Laereplan          owl:equivalentClass  case:CFDocument .
-u:Kompetansemaalsett skos:closeMatch      case:CFPackage .
+# Class mappings: "exported as", not equivalence
+u:laereplan_lk20          gcm:exportedAs case:CFDocument .
+u:kompetansemaalsett_lk20 gcm:exportedAs case:CFItem ; gcm:itemType "Competence aim set" .
+u:kompetansemaal_lk20     gcm:exportedAs case:CFItem ; gcm:itemType "Competence aim" .
 
 # Property mappings
-u:kode               skos:exactMatch      case:humanCodingScheme .
-u:tittel             skos:exactMatch      case:fullStatement .
+u:uri    gcm:exportedTo case:uri , case:identifier .   # identifier = uuid5(PSI)
+u:kode   gcm:exportedTo case:humanCodingScheme .
+u:tittel gcm:exportedTo case:fullStatement , case:title .
 ```
 
 ### Choice of mapping strength
 
-| Construct | Meaning | Example |
-|---|---|---|
-| `owl:equivalentClass` | Identical class | `u:Kompetansemaal` ↔ `case:CFItem`, `u:Laereplan` ↔ `case:CFDocument` |
-| `skos:exactMatch` | Semantically identical across vocabularies | `u:kode` ↔ `case:humanCodingScheme`, `u:tittel` ↔ `case:fullStatement` |
-| `skos:closeMatch` | Close, but not identical | `u:Kompetansemaalsett` ↔ `case:CFPackage` — the grade dimension has no direct CASE equivalent |
+Version 0.1 used `owl:equivalentClass` (curriculum = CFDocument, competence
+aim = CFItem) and `skos:exactMatch`. That was too strong: a curriculum is not
+a CFDocument, it is exported as one, and an OWL reasoner would merge the
+classes. SKOS mapping properties are also meant for concepts, not classes
+and properties. Version 0.2 therefore uses its own annotation properties
+(`gcm:exportedAs`, `gcm:exportedTo`, `gcm:itemType`), which state how the
+export works without producing inferences.
+
+Version 0.1 also mapped the competence aim set to `CFPackage`. A CFPackage is
+the transport bundle for a whole framework, so the set is now a CFItem in the
+hierarchy: competence aim isChildOf set isChildOf curriculum.
 
 ### Consequence: Grep→CASE adapter
 
@@ -152,18 +158,18 @@ The ontology mapping is realised in two layers:
 
 **Layer 1 — declarative ontology** (`ontologi/grep_case_mapping.ttl`): Defines the mappings as RDF triples, loaded into GraphDB.
 
-**Layer 2 — MCP tool** (`server/case_adapter.py` + `server/main.py`): Translates Grep SPARQL bindings to CASE CFDocument/CFItem structures at runtime.
+**Layer 2 — MCP tool** (`server/case_adapter.py` + `server/main.py`): Translates Grep SPARQL bindings to a CASE 1.1 CFPackage (CFDocument, CFItems, CFAssociations, CFDefinitions) at runtime.
 
 ```
 Grep SPARQL endpoint (GraphDB)
       ↓
 MCP server → grep_hent_cfitems() → case_adapter.py
-      ↓  returns:  CASE CFDocument
-      ↓            CASE CFItems
+      ↓  returns:  CASE CFPackage (CFDocument, CFItems,
+      ↓            CFAssociations, CFDefinitions)
 AI model (Claude via MCP client)
 ```
 
-**Effect:** Norwegian competence aims are exposed in CASE format to the AI model — without modifying Grep itself. A future REST adapter (OpenSALT instance etc.) could use the same ontology mapping to expose `/ims/case/v1p0/CFDocuments` for Google Classroom and other CASE-compatible systems.
+**Effect:** Norwegian competence aims are exposed in CASE format to the AI model — without modifying Grep itself. A future REST adapter (OpenSALT instance etc.) could use the same ontology mapping to expose `/ims/case/v1p1/CFDocuments` for Google Classroom and other CASE-compatible systems.
 
 ### Status: implemented
 

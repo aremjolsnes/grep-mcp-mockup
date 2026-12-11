@@ -75,7 +75,7 @@ The server exposes three tools:
 |---|---|
 | `grep_hent_kompetansemaal(laereplan_kode, trinn)` | Fetch competence aims for a given curriculum and grade |
 | `grep_sok_kompetansemaal(fritekst, maks_treff)` | Full-text search across all competence aims |
-| `grep_hent_cfitems(laereplan_kode, trinn)` | Fetch competence aims in CASE CFItem format |
+| `grep_hent_cfitems(laereplan_kode, trinn)` | Fetch competence aims as a CASE 1.1 CFPackage |
 
 ## Learner Context
 
