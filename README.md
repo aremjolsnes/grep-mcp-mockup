@@ -1,5 +1,11 @@
 # grep-mcp-mockup
 
+> **CASE has moved.** The CASE export is maintained in the Grep sandbox from 11 December 2026:
+> [`scripts/lag-case.py`](https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/scripts/lag-case.py),
+> [`ontologi/case.ttl`](https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/ontologi/case.ttl) and
+> [`docs/koblinger/case.en.md`](https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/docs/koblinger/case.en.md).
+> The CASE code here (`server/case_adapter.py`, `ontologi/grep_case_mapping.ttl`) is kept for the demo only.
+
 Technical demonstration of three layers working in combination:
 
 1. **Grep via SPARQL** – retrieves exact competence aims from Grep's triplestore
